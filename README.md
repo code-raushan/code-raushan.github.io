@@ -173,13 +173,12 @@ The site ships with:
 ### One-time steps outside the repository
 
 1. **Google Search Console:** add a URL prefix property for
-   `https://code-raushan.github.io/` (not a Domain property, which would need
-   DNS access to `github.io`). Choose HTML tag verification and copy only the
-   `content` value. In the repository, go to **Settings, Secrets and variables,
-   Actions, Variables** and add it as `GOOGLE_SITE_VERIFICATION`. Add
-   `BING_SITE_VERIFICATION` the same way from Bing Webmaster Tools. Push any
-   commit or re-run the Deploy workflow; the verification meta tags will be
-   emitted on every page. Then submit
+   `https://code-raushan.github.io/`. The HTML-file verification method is
+   already served at `/google54a183beb3368fef.html` (from `public/`), so click
+   Verify. If you prefer the meta tag instead, copy the `content` value into a
+   repository variable `GOOGLE_SITE_VERIFICATION` under **Settings, Secrets
+   and variables, Actions, Variables**; `BING_SITE_VERIFICATION` works the same
+   way. Re-run the Deploy workflow after adding a variable. Then submit
    `https://code-raushan.github.io/sitemap-index.xml` and use URL Inspection to
    request indexing for the home page, Work, Writing and each essay.
 2. **Bing Webmaster Tools:** add the site directly or import from Search
