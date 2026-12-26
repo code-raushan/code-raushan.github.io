@@ -557,3 +557,7 @@ The final system is not the design I started with. It is the design plus a list 
 12. **Tests must behave like the real thing.** A mock that returns instantly cannot catch a cancellation bug. A lost signal, a slow timeout and a dying worker all have to be simulated on purpose.
 
 The product promise is still the same sentence: hand over a goal, leave, come back to finished work. What makes it true is not the model. It is the durable loop, the single gate, the epoch number and the stubborn habit of never letting the system know less than it should.
+
+---
+
+*This essay was written with the help of AI, drawing on my own production notes, code and measurements.*

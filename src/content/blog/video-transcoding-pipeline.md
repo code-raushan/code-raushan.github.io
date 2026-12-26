@@ -357,3 +357,7 @@ If I were starting this again tomorrow, I would keep the same shape and change a
 - **Probe the source before you trust a ladder.** Upcapping tiny files, downscaling nothing, and handling near-static frame rates correctly are all probe-time decisions.
 
 The first version of this system took an upload and gave back a file. The version that runs in production took an upload and gave back a video that plays on every device, survives a machine disappearing mid-encode, decrypts only for enrolled viewers, and costs nothing while it waits. That is the difference between a script and a pipeline.
+
+---
+
+*This essay was written with the help of AI, drawing on my own production notes, code and measurements.*

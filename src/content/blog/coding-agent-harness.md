@@ -401,3 +401,7 @@ That is what makes the access promise real: a student can open a terminal, start
 10. **The model is a component.** Most of the quality users feel comes from the harness around it.
 
 The agent I set out to build was a model prompt and a loop. The one that actually finishes tasks is a permission system, a memory, a rewind button, a strict context policy and a serving layer that knows what it costs to read a token twice. The loop is still there underneath all of it, much smaller than everything that makes it trustworthy.
+
+---
+
+*This essay was written with the help of AI, drawing on my own production notes, code and measurements.*
