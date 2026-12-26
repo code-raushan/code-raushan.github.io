@@ -1,0 +1,395 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/newsreader/opsz-italic.css';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site, sameAs, knowsAbout } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
+  section?: string;
+  tags?: string[];
+  jsonLd?: Record<string, unknown>[];
+  bodyClass?: string;
+}
+
+const {
+  title,
+  description = site.description,
+  image = '/og/home.png',
+  imageAlt = 'Raushan Kumar, founding engineer building AI systems, backend and infrastructure',
+  type = 'website',
+  noindex = false,
+  publishedTime,
+  modifiedTime,
+  section,
+  tags = [],
+  jsonLd = [],
+  bodyClass = '',
+} = Astro.props;
+
+const siteUrl = Astro.site ?? new URL('https://code-raushan.github.io');
+const abs = (path: string) => new URL(path, siteUrl).href;
+
+const fullTitle = title
+  ? `${title} | ${site.name}`
+  : `${site.name} | Founding Engineer, AI Systems, Backend and Infrastructure`;
+const ogTitle = title ?? `${site.name} | Founding Engineer, AI Systems and Infrastructure`;
+const canonical = abs(Astro.url.pathname);
+const ogImage = abs(image);
+const personId = `${abs('/')}#person`;
+const websiteId = `${abs('/')}#website`;
+const pageId = `${canonical}#webpage`;
+
+const person = {
+  '@type': 'Person',
+  '@id': personId,
+  name: site.name,
+  alternateName: ['Raushan', 'code-raushan', 'raushansde'],
+  url: abs('/'),
+  image: {
+    '@type': 'ImageObject',
+    url: abs('/avatar.jpg'),
+    width: 359,
+    height: 359,
+  },
+  jobTitle: 'Founding Engineer',
+  description: site.description,
+  email: `mailto:${site.email}`,
+  address: {
+    '@type': 'PostalAddress',
+    addressCountry: 'IN',
+  },
+  worksFor: [
+    { '@type': 'Organization', name: 'Euron', url: 'https://euron.one' },
+    { '@type': 'Organization', name: 'Euron Systems', url: 'https://euronsystems.com' },
+  ],
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: 'Amrita Vishwa Vidyapeetham',
+  },
+  knowsAbout,
+  sameAs,
+};
+
+const website = {
+  '@type': 'WebSite',
+  '@id': websiteId,
+  url: abs('/'),
+  name: `${site.name}, Portfolio and Writing`,
+  alternateName: site.name,
+  description: site.description,
+  inLanguage: 'en',
+  publisher: { '@id': personId },
+  author: { '@id': personId },
+};
+
+const defaultPage = {
+  '@type': 'ProfilePage',
+  '@id': pageId,
+  url: canonical,
+  name: fullTitle,
+  description,
+  isPartOf: { '@id': websiteId },
+  about: { '@id': personId },
+  mainEntity: { '@id': personId },
+  inLanguage: 'en',
+  dateModified: new Date().toISOString().slice(0, 10),
+};
+
+const graph = noindex ? [] : [person, website, ...(jsonLd.length ? jsonLd : [defaultPage])];
+const structuredData = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(
+  /</g,
+  '\\u003c',
+);
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme =
+            stored === 'light' || stored === 'dark' ? stored : prefersDark ? 'dark' : 'light';
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <meta
+      name="robots"
+      content={noindex
+        ? 'noindex, nofollow'
+        : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
+    />
+    <link rel="canonical" href={canonical} />
+
+    <meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1011" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="application-name" content={site.name} />
+    <meta name="apple-mobile-web-app-title" content={site.name} />
+
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name}, Writing`} href={abs('/rss.xml')} />
+    <link rel="sitemap" type="application/xml" href={abs('/sitemap-index.xml')} />
+    {sameAs.map((href) => <link rel="me" href={href} />)}
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    {type === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {type === 'article' && modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    {type === 'article' && section && <meta property="article:section" content={section} />}
+    {type === 'article' && tags.map((tag) => <meta property="article:tag" content={tag} />)}
+    {type === 'article' && <meta property="article:author" content={site.name} />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@raushanksujal" />
+    <meta name="twitter:creator" content="@raushanksujal" />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+
+    {!noindex && <script type="application/ld+json" set:html={structuredData} />}
+  </head>
+  <body class={bodyClass}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+
+        // Theme toggle: explicit choice wins and is remembered; otherwise follow the system.
+        var themeButtons = document.querySelectorAll('[data-theme-toggle]');
+        function syncThemeButtons() {
+          var dark = root.dataset.theme === 'dark';
+          themeButtons.forEach(function (btn) {
+            var label = dark ? 'Switch to light theme' : 'Switch to dark theme';
+            btn.setAttribute('aria-label', label);
+            btn.setAttribute('title', label);
+          });
+        }
+        themeButtons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            root.dataset.theme = next;
+            try {
+              localStorage.setItem('theme', next);
+            } catch (e) {}
+            syncThemeButtons();
+          });
+        });
+        syncThemeButtons();
+        try {
+          window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+            if (!localStorage.getItem('theme')) {
+              root.dataset.theme = event.matches ? 'dark' : 'light';
+              syncThemeButtons();
+            }
+          });
+        } catch (e) {}
+
+        // Header: condensed border once scrolled, mobile navigation panel.
+        var header = document.querySelector('[data-header]');
+        var navToggle = document.querySelector('[data-nav-toggle]');
+        var nav = document.getElementById('site-nav');
+        if (header) {
+          var onScroll = function () {
+            header.classList.toggle('is-scrolled', window.scrollY > 8);
+          };
+          onScroll();
+          window.addEventListener('scroll', onScroll, { passive: true });
+        }
+        if (navToggle && nav) {
+          var setNav = function (open) {
+            nav.classList.toggle('is-open', open);
+            navToggle.setAttribute('aria-expanded', String(open));
+            navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            document.body.classList.toggle('nav-open', open);
+          };
+          navToggle.addEventListener('click', function () {
+            setNav(!nav.classList.contains('is-open'));
+          });
+          nav.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () {
+              setNav(false);
+            });
+          });
+          document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') setNav(false);
+          });
+        }
+
+        // Copy buttons for blog code blocks. Astro renders the <pre>; we add the header chrome.
+        var langNames = {
+          ts: 'TypeScript',
+          typescript: 'TypeScript',
+          js: 'JavaScript',
+          javascript: 'JavaScript',
+          tsx: 'TSX',
+          jsx: 'JSX',
+          py: 'Python',
+          python: 'Python',
+          go: 'Go',
+          rust: 'Rust',
+          sql: 'SQL',
+          bash: 'Shell',
+          sh: 'Shell',
+          shell: 'Shell',
+          zsh: 'Shell',
+          json: 'JSON',
+          yaml: 'YAML',
+          yml: 'YAML',
+          md: 'Markdown',
+          markdown: 'Markdown',
+          html: 'HTML',
+          css: 'CSS',
+          diff: 'Diff',
+          text: 'Text',
+          txt: 'Text',
+          http: 'HTTP',
+          ini: 'INI',
+          toml: 'TOML',
+          dockerfile: 'Dockerfile',
+        };
+        document.querySelectorAll('.prose pre.astro-code').forEach(function (pre) {
+          if (pre.parentElement && pre.parentElement.classList.contains('code-frame')) return;
+          var rawLang = pre.getAttribute('data-language') || 'code';
+          var lang = langNames[rawLang.toLowerCase()] || rawLang;
+          var frame = document.createElement('div');
+          frame.className = 'code-frame';
+          var head = document.createElement('div');
+          head.className = 'code-head';
+          var label = document.createElement('span');
+          label.className = 'code-lang';
+          label.textContent = lang;
+          var copy = document.createElement('button');
+          copy.type = 'button';
+          copy.className = 'copy-btn';
+          copy.setAttribute('aria-label', 'Copy code to clipboard');
+          copy.innerHTML = '<span>Copy</span>';
+          head.appendChild(label);
+          head.appendChild(copy);
+          pre.parentNode.insertBefore(frame, pre);
+          frame.appendChild(head);
+          frame.appendChild(pre);
+          copy.addEventListener('click', function () {
+            var text = pre.innerText.replace(/\s+$/, '');
+            var done = function () {
+              copy.querySelector('span').textContent = 'Copied';
+              copy.classList.add('is-copied');
+              window.setTimeout(function () {
+                copy.querySelector('span').textContent = 'Copy';
+                copy.classList.remove('is-copied');
+              }, 1600);
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+              navigator.clipboard.writeText(text).then(done).catch(function () {});
+            } else {
+              var area = document.createElement('textarea');
+              area.value = text;
+              area.style.position = 'fixed';
+              area.style.opacity = '0';
+              document.body.appendChild(area);
+              area.select();
+              try {
+                document.execCommand('copy');
+                done();
+              } catch (e) {}
+              document.body.removeChild(area);
+            }
+          });
+        });
+
+        // Tables scroll horizontally on narrow screens instead of breaking the layout.
+        document.querySelectorAll('.prose table').forEach(function (table) {
+          if (table.parentElement && table.parentElement.classList.contains('table-scroll')) return;
+          var wrapper = document.createElement('div');
+          wrapper.className = 'table-scroll';
+          table.parentNode.insertBefore(wrapper, table);
+          wrapper.appendChild(table);
+        });
+
+        // Reading progress bar (post pages only).
+        var progress = document.getElementById('reading-progress');
+        var article = document.querySelector('.prose');
+        if (progress && article) {
+          var updateProgress = function () {
+            var rect = article.getBoundingClientRect();
+            var total = rect.height - window.innerHeight * 0.6;
+            var scrolled = Math.min(Math.max(-rect.top + 120, 0), total);
+            progress.style.transform = 'scaleX(' + (total > 0 ? scrolled / total : 0) + ')';
+          };
+          updateProgress();
+          window.addEventListener('scroll', updateProgress, { passive: true });
+          window.addEventListener('resize', updateProgress);
+        }
+
+        // Table of contents scrollspy.
+        var tocLinks = Array.prototype.slice.call(document.querySelectorAll('[data-toc-link]'));
+        if (tocLinks.length) {
+          var targets = tocLinks
+            .map(function (link) {
+              var id = decodeURIComponent(link.getAttribute('href').slice(1));
+              var el = document.getElementById(id);
+              return el ? { link: link, el: el } : null;
+            })
+            .filter(Boolean);
+          var setActive = function () {
+            var current = targets[0];
+            for (var i = 0; i < targets.length; i++) {
+              if (targets[i].el.getBoundingClientRect().top <= 150) current = targets[i];
+            }
+            tocLinks.forEach(function (link) {
+              var active = current && link === current.link;
+              link.classList.toggle('is-active', !!active);
+              if (active) link.setAttribute('aria-current', 'location');
+              else link.removeAttribute('aria-current');
+            });
+          };
+          setActive();
+          window.addEventListener('scroll', setActive, { passive: true });
+        }
+      })();
+    </script>
+  </body>
+</html>

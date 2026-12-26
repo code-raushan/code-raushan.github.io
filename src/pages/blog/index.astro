@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPublishedPosts, toSummary } from '../../lib/posts';
+
+const posts = (await getPublishedPosts()).map((post, index) => ({
+  ...toSummary(post),
+  number: String(index + 1).padStart(2, '0'),
+}));
+const [latest, ...rest] = posts;
+
+const siteUrl = Astro.site ?? new URL('https://code-raushan.github.io');
+const pageUrl = new URL('/blog/', siteUrl).href;
+const jsonLd = [
+  {
+    '@type': 'Blog',
+    '@id': `${pageUrl}#blog`,
+    url: pageUrl,
+    name: 'Raushan Kumar, Writing',
+    description:
+      'Essays on building production AI systems, multi-agent orchestration, coding agents and infrastructure, with architecture and code.',
+    inLanguage: 'en',
+    isPartOf: { '@id': `${new URL('/', siteUrl).href}#website` },
+    author: { '@id': `${new URL('/', siteUrl).href}#person` },
+    publisher: { '@id': `${new URL('/', siteUrl).href}#person` },
+    blogPost: posts.map((post) => ({
+      '@type': 'BlogPosting',
+      headline: post.title,
+      url: new URL(`/blog/${post.slug}/`, siteUrl).href,
+      datePublished: post.pubDate.toISOString(),
+      author: { '@id': `${new URL('/', siteUrl).href}#person` },
+    })),
+  },
+  {
+    '@type': 'CollectionPage',
+    '@id': `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: 'Writing | Raushan Kumar',
+    isPartOf: { '@id': `${new URL('/', siteUrl).href}#website` },
+    about: { '@id': `${new URL('/', siteUrl).href}#person` },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', siteUrl).href },
+      { '@type': 'ListItem', position: 2, name: 'Writing', item: pageUrl },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Writing"
+  description="Essays by Raushan Kumar on production AI systems: durable multi-agent research, coding agent harnesses, self-hosted video infrastructure, and the engineering behind them."
+  image="/og/blog.png"
+  imageAlt="Writing by Raushan Kumar: essays on AI systems and infrastructure"
+  jsonLd={jsonLd}
+>
+  <header class="page-head">
+    <div class="container">
+      <p class="section-eyebrow">Essays and notes</p>
+      <h1>What I learned building it, written down properly.</h1>
+      <p class="page-lede">
+        Long-form notes from production work: architecture decisions, the code that implements them, the lessons I
+        measured, and the failures that changed my mind. New essays are published here first and in the
+        <a href="/rss.xml">RSS feed</a>.
+      </p>
+    </div>
+  </header>
+
+  {posts.length === 0 ? (
+    <div class="container">
+      <p class="empty-state">The first essays are being written. Check back soon.</p>
+    </div>
+  ) : (
+    <div class="container blog-list">
+      {latest && <PostCard post={latest} variant="featured" number="01" />}
+      {rest.map((post, index) => (
+        <PostCard post={post} variant="row" number={String(index + 2).padStart(2, '0')} />
+      ))}
+    </div>
+  )}
+</BaseLayout>

@@ -1,0 +1,364 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import PostCard from '../components/PostCard.astro';
+import avatar from '../assets/avatar.jpg';
+import {
+  site,
+  stats,
+  pillars,
+  featuredWork,
+  experience,
+  education,
+  openSource,
+  skillGroups,
+} from '../data/site';
+import { getPublishedPosts, toSummary } from '../lib/posts';
+
+const posts = (await getPublishedPosts()).map((post, index) => ({
+  ...toSummary(post),
+  number: String(index + 1).padStart(2, '0'),
+}));
+
+const orgRepos = openSource.org.repos.slice(0, 6);
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="hero-eyebrow">Founding Engineer · AI Systems, Backend and Infrastructure</p>
+        <h1>I ship AI products that do the work, from first commit to <em>production scale.</em></h1>
+        <p class="hero-lede">
+          I'm Raushan Kumar, a founding engineer at Euron and Euron Systems. I design, build and run the whole thing:
+          multi-agent systems, coding agents, the model layer beneath them, and the infrastructure that keeps the bill
+          predictable. I think in products, not tickets. I own the problem, the design, the infrastructure and the
+          on-call.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/work/">View selected work <Icon name="arrowRight" size={16} /></a>
+          <a class="btn btn-ghost" href="/blog/">Read the writing</a>
+          <a class="text-link" href={site.resume} download>
+            <Icon name="download" size={15} />
+            Download résumé
+          </a>
+        </div>
+        <ul class="hero-links" aria-label="Profiles">
+          <li><a href={site.socials.github} target="_blank" rel="me noopener"><Icon name="github" size={15} /> GitHub</a></li>
+          <li><a href={site.socials.linkedin} target="_blank" rel="me noopener"><Icon name="linkedin" size={15} /> LinkedIn</a></li>
+          <li><a href={site.socials.githubWork} target="_blank" rel="me noopener"><Icon name="github" size={15} /> Work GitHub</a></li>
+          <li><a href={`mailto:${site.email}`}><Icon name="mail" size={15} /> Email</a></li>
+        </ul>
+      </div>
+
+      <div class="hero-visual">
+        <figure class="portrait-frame">
+          <Image
+            src={avatar}
+            alt="Portrait of Raushan Kumar"
+            widths={[359]}
+            sizes="(max-width: 900px) 280px, 360px"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </figure>
+        <div class="now-card">
+          <p class="now-label"><span class="now-dot" aria-hidden="true"></span> Currently</p>
+          <p class="now-role">Founding Engineer (SDE-2)</p>
+          <p class="now-company">Euron &amp; Euron Systems · India</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="stats">
+        {stats.map((stat) => (
+          <div class="stat">
+            <p class="stat-value">{stat.value}</p>
+            <p class="stat-label">{stat.label}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="section-eyebrow"><span class="num">01</span> How I work</p>
+          <h2 class="section-title" id="how-title">Product ownership, not tickets.</h2>
+        </div>
+        <p class="section-note">
+          Most of what I have shipped was built as the sole engineer, from the first commit to live customers. That
+          shapes how I work: I optimise for the whole system, not the size of my pull request.
+        </p>
+      </div>
+      <div class="pillars">
+        {pillars.map((pillar) => (
+          <article class="pillar">
+            <p class="pillar-num">{pillar.number}</p>
+            <h3>{pillar.title}</h3>
+            <p>{pillar.body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="work-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="section-eyebrow"><span class="num">02</span> Selected work</p>
+          <h2 class="section-title" id="work-title">Systems built to run in production, not just in a demo.</h2>
+        </div>
+        <div class="section-side">
+          <p class="section-note">
+            Four of six case studies: the problem, what I built, and what it took to keep it running.
+          </p>
+          <a class="text-link" href="/work/">All case studies <Icon name="arrowRight" size={15} /></a>
+        </div>
+      </div>
+
+      <div class="work-grid">
+        {featuredWork.map((item) => (
+          <article class="work-card">
+            <div class="work-card-top">
+              <span class="work-index">{item.number}</span>
+              <span class="work-role">{item.period}</span>
+            </div>
+            <h3>{item.title}</h3>
+            <p class="work-tagline">{item.tagline}</p>
+            <p class="work-summary">{item.summary}</p>
+            <div class="work-metrics">
+              {item.metrics.map((metric) => (
+                <div class="work-metric">
+                  <b>{metric.value}</b>
+                  <span>{metric.label}</span>
+                </div>
+              ))}
+            </div>
+            <div class="work-tags">
+              {item.stack.slice(0, 5).map((tech) => (
+                <span class="tag">{tech}</span>
+              ))}
+            </div>
+            <a href={`/work/#${item.slug}`} class="work-link" aria-label={`Read the case study: ${item.title}`}>
+              Read the case study <Icon name="arrowRight" size={15} />
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="section" aria-labelledby="writing-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-eyebrow"><span class="num">03</span> Writing</p>
+            <h2 class="section-title" id="writing-title">Notes from building, with the numbers left in.</h2>
+          </div>
+          <div class="section-side">
+            <p class="section-note">
+              Long-form essays on video infrastructure, durable multi-agent systems and coding agents. Architecture,
+              code, and the parts that only showed up in production.
+            </p>
+            <a class="text-link" href="/blog/">All writing <Icon name="arrowRight" size={15} /></a>
+          </div>
+        </div>
+
+        <div class="post-grid">
+          {posts.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section" id="experience" aria-labelledby="experience-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="section-eyebrow"><span class="num">04</span> Experience</p>
+          <h2 class="section-title" id="experience-title">Nearly four years of shipping the whole product.</h2>
+        </div>
+        <p class="section-note">
+          I started in learner support automation, then moved into founding-engineer work: building the products,
+          platform and infrastructure behind an AI-native education company.
+        </p>
+      </div>
+
+      <div class="experience-grid">
+        <aside class="experience-aside">
+          <blockquote class="pull-quote">
+            "I think in products, not tickets: I own the problem, the design, the infrastructure bill and the on-call."
+          </blockquote>
+          <div class="edu-card">
+            <p class="edu-label">Education</p>
+            <p class="edu-school">{education.school}</p>
+            <p class="edu-degree">{education.degree}</p>
+            <p class="edu-years">{education.years}</p>
+          </div>
+        </aside>
+
+        <div class="experience-list">
+          {experience.map((job) => (
+            <article class="exp-item">
+              <p class="exp-date">{job.start} to {job.end}</p>
+              <div class="exp-body">
+                <h3>{job.role}</h3>
+                <p class="exp-company">
+                  {job.href ? (
+                    <>
+                      <a href={job.href} target="_blank" rel="noopener">Euron</a> &amp;{' '}
+                      <a href={job.href2} target="_blank" rel="noopener">Euron Systems</a>
+                    </>
+                  ) : (
+                    job.company
+                  )}
+                </p>
+                <p class="exp-summary">{job.summary}</p>
+                <ul class="exp-bullets">
+                  {job.bullets.map((bullet) => (
+                    <li>{bullet}</li>
+                  ))}
+                </ul>
+                <div class="work-tags">
+                  {job.tags.map((tag) => (
+                    <span class="tag">{tag}</span>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="oss-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="section-eyebrow"><span class="num">05</span> Open source</p>
+          <h2 class="section-title" id="oss-title">Most of what I build ships in the open.</h2>
+        </div>
+        <p class="section-note">
+          At work, most products and building blocks were open sourced under a permissively licensed org. On my own
+          time, I build systems to learn them from the inside.
+        </p>
+      </div>
+
+      <div class="oss-grid">
+        <article class="oss-panel">
+          <header class="oss-head">
+            <div>
+              <p class="oss-label">Company and team</p>
+              <h3><a href={openSource.org.href} target="_blank" rel="noopener">github.com/{openSource.org.name}</a></h3>
+            </div>
+            <a class="icon-link" href={openSource.org.href} target="_blank" rel="noopener" aria-label="Open the team GitHub organization">
+              <Icon name="arrowUpRight" size={18} />
+            </a>
+          </header>
+          <p class="oss-blurb">{openSource.org.blurb}</p>
+          <ul class="repo-list">
+            {orgRepos.map((repo) => (
+              <li>
+                <a href={repo.href} target="_blank" rel="noopener" class="repo-row">
+                  <span class="repo-name">{repo.name}</span>
+                  <span class="repo-desc">{repo.description}</span>
+                  <span class="repo-meta"><span class="repo-dot" aria-hidden="true"></span>{repo.lang}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a class="text-link" href={openSource.org.href} target="_blank" rel="noopener">
+            Browse all repositories <Icon name="arrowRight" size={15} />
+          </a>
+        </article>
+
+        <article class="oss-panel">
+          <header class="oss-head">
+            <div>
+              <p class="oss-label">Personal</p>
+              <h3><a href={openSource.personal.href} target="_blank" rel="noopener">github.com/{openSource.personal.name}</a></h3>
+            </div>
+            <a class="icon-link" href={openSource.personal.href} target="_blank" rel="noopener" aria-label="Open the personal GitHub profile">
+              <Icon name="arrowUpRight" size={18} />
+            </a>
+          </header>
+          <p class="oss-blurb">{openSource.personal.blurb}</p>
+          <ul class="repo-list">
+            {openSource.personal.repos.map((repo) => (
+              <li>
+                <a href={repo.href} target="_blank" rel="noopener" class="repo-row">
+                  <span class="repo-name">{repo.name}</span>
+                  <span class="repo-desc">{repo.description}</span>
+                  <span class="repo-meta"><span class="repo-dot" aria-hidden="true"></span>{repo.lang}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a class="text-link" href={openSource.personal.href} target="_blank" rel="noopener">
+            Explore personal repositories <Icon name="arrowRight" size={15} />
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="stack-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="section-eyebrow"><span class="num">06</span> Toolkit</p>
+          <h2 class="section-title" id="stack-title">The stack I reach for.</h2>
+        </div>
+        <p class="section-note">
+          Deep in backend and infrastructure, at home across the stack, and deliberate about picking boring tools
+          where they fit.
+        </p>
+      </div>
+
+      <div class="skill-grid">
+        {skillGroups.map((group) => (
+          <div class="skill-group">
+            <p class="skill-label">{group.label}</p>
+            <ul class="skill-list">
+              {group.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="container contact" id="contact" aria-labelledby="contact-title">
+    <div class="contact-inner">
+      <p class="contact-eyebrow">07 / Contact</p>
+      <h2 id="contact-title">Have a problem worth building?</h2>
+      <p class="contact-copy">
+        I'm always up for a conversation about AI systems, infrastructure, or a product that needs an owner. The
+        fastest way to reach me is email.
+      </p>
+      <div class="contact-actions">
+        <a class="btn btn-contact-primary" href={`mailto:${site.email}`}>
+          <Icon name="mail" size={17} /> {site.email}
+        </a>
+        <a class="btn btn-contact-ghost" href={site.socials.linkedin} target="_blank" rel="me noopener">
+          <Icon name="linkedin" size={16} /> LinkedIn
+        </a>
+        <a class="btn btn-contact-ghost" href={site.socials.github} target="_blank" rel="me noopener">
+          <Icon name="github" size={17} /> GitHub
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

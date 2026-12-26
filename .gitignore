@@ -1,0 +1,19 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# environment
+.env
+.env.local
+
+# system and editor
+.DS_Store
+.vscode/
+.idea/
+
+# local tooling
+scripts/og/shots/
+scripts/og/.tmp/

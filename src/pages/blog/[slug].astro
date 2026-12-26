@@ -1,0 +1,240 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import PostCard from '../../components/PostCard.astro';
+import avatar from '../../assets/avatar.jpg';
+import { site } from '../../data/site';
+import { formatDate, getPublishedPosts, readingTimeOf, toSummary } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const readingTime = readingTimeOf(post.body);
+const pubDate = post.data.pubDate;
+const updatedDate = post.data.updatedDate;
+const publishedIso = pubDate.toISOString();
+const modifiedIso = (updatedDate ?? pubDate).toISOString();
+
+const siteUrl = Astro.site ?? new URL('https://code-raushan.github.io');
+const postUrl = new URL(`/blog/${post.id}/`, siteUrl).href;
+const homeUrl = new URL('/', siteUrl).href;
+const blogUrl = new URL('/blog/', siteUrl).href;
+const personId = `${homeUrl}#person`;
+
+const ogBySlug: Record<string, string> = {
+  'video-transcoding-pipeline': '/og/video-pipeline.png',
+  'durable-multi-agent-research': '/og/multi-agent.png',
+  'coding-agent-harness': '/og/coding-agent.png',
+};
+const ogImage = new URL(ogBySlug[post.id] ?? '/og/blog.png', siteUrl).href;
+const ogImageAlt = `Cover image for the essay ${post.data.title}`;
+
+const tocHeadings = headings
+  .filter((heading) => heading.depth === 2 || heading.depth === 3)
+  .map((heading) => ({ ...heading }));
+
+const wordCount = (post.body ?? '').split(/\s+/).filter(Boolean).length;
+
+const jsonLd = [
+  {
+    '@type': 'BlogPosting',
+    '@id': `${postUrl}#article`,
+    headline: post.data.title,
+    description: post.data.description,
+    url: postUrl,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
+    image: {
+      '@type': 'ImageObject',
+      url: ogImage,
+      width: 1200,
+      height: 630,
+      caption: ogImageAlt,
+    },
+    datePublished: publishedIso,
+    dateModified: modifiedIso,
+    author: { '@type': 'Person', '@id': personId, name: site.name, url: homeUrl },
+    publisher: { '@type': 'Person', '@id': personId, name: site.name, url: homeUrl },
+    isPartOf: { '@id': `${blogUrl}#blog` },
+    keywords: post.data.tags.join(', '),
+    articleSection: post.data.category,
+    wordCount,
+    timeRequired: `PT${readingTime}M`,
+    inLanguage: 'en',
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: homeUrl },
+      { '@type': 'ListItem', position: 2, name: 'Writing', item: blogUrl },
+      { '@type': 'ListItem', position: 3, name: post.data.title, item: postUrl },
+    ],
+  },
+];
+
+const allPosts = await getPublishedPosts();
+const related = allPosts
+  .filter((entry) => entry.id !== post.id)
+  .slice(0, 2)
+  .map(toSummary);
+
+const shareText = encodeURIComponent(post.data.title);
+const shareUrl = encodeURIComponent(postUrl);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  image={ogBySlug[post.id] ?? '/og/blog.png'}
+  imageAlt={ogImageAlt}
+  type="article"
+  publishedTime={publishedIso}
+  modifiedTime={modifiedIso}
+  section={post.data.category}
+  tags={post.data.tags}
+  jsonLd={jsonLd}
+  bodyClass="post-page"
+>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <article class="post">
+    <header class="post-header">
+      <div class="container post-header-inner">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/blog/">Writing</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{post.data.category}</span>
+        </nav>
+
+        <div class="post-meta post-meta-top">
+          <span class="post-category">{post.data.category}</span>
+          <span class="dot" aria-hidden="true"></span>
+          <time datetime={publishedIso}>{formatDate(pubDate, 'long')}</time>
+          <span class="dot" aria-hidden="true"></span>
+          <span>{readingTime} min read</span>
+        </div>
+
+        <h1>{post.data.title}</h1>
+        <p class="post-lede">{post.data.description}</p>
+
+        <div class="post-author">
+          <Image src={avatar} alt="Raushan Kumar" width={44} height={44} class="author-avatar" />
+          <div class="author-meta">
+            <p class="author-name"><a href="/" rel="author">Raushan Kumar</a></p>
+            <p class="author-role">Founding Engineer, AI Systems and Infrastructure</p>
+          </div>
+          <p class="post-updated">
+            {updatedDate ? `Updated ${formatDate(updatedDate, 'long')}` : `Published ${formatDate(pubDate, 'long')}`}
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <div class="container post-layout">
+      <aside class="post-sidebar">
+        {tocHeadings.length > 0 && (
+          <nav class="post-toc" aria-label="On this page">
+            <p class="toc-title">On this page</p>
+            <ul>
+              {tocHeadings.map((heading) => (
+                <li class:list={[`toc-depth-${heading.depth}`]}>
+                  <a href={`#${heading.slug}`} data-toc-link>{heading.text}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </aside>
+
+      <div class="post-main">
+        {tocHeadings.length > 0 && (
+          <details class="post-toc-mobile">
+            <summary>On this page</summary>
+            <ul>
+              {tocHeadings.map((heading) => (
+                <li class:list={[`toc-depth-${heading.depth}`]}>
+                  <a href={`#${heading.slug}`} data-toc-link>{heading.text}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        <footer class="post-footer">
+          {post.data.tags.length > 0 && (
+            <div class="post-tags">
+              {post.data.tags.map((tag) => (
+                <span class="tag">{tag}</span>
+              ))}
+            </div>
+          )}
+
+          <div class="author-card">
+            <Image src={avatar} alt="Raushan Kumar" width={64} height={64} class="author-card-avatar" />
+            <div>
+              <p class="author-card-name">Raushan Kumar</p>
+              <p class="author-card-bio">
+                Founding engineer building AI systems, multi-agent platforms and backend infrastructure, from an empty
+                repository to production scale. I write about the architecture and the numbers behind it.
+              </p>
+              <div class="author-card-links">
+                <a href={site.socials.linkedin} target="_blank" rel="me noopener">LinkedIn</a>
+                <a href={site.socials.github} target="_blank" rel="me noopener">GitHub</a>
+                <a href="/work/">Work</a>
+                <a href={`mailto:${site.email}`}>Email</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="share-row">
+            <span class="share-label">Share this essay</span>
+            <a
+              href={`https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`}
+              target="_blank"
+              rel="noopener"
+            >
+              <Icon name="x" size={13} /> X
+            </a>
+            <a
+              href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`}
+              target="_blank"
+              rel="noopener"
+            >
+              <Icon name="linkedin" size={14} /> LinkedIn
+            </a>
+            <a href={`mailto:?subject=${shareText}&body=${shareUrl}`}>
+              <Icon name="mail" size={15} /> Email
+            </a>
+          </div>
+
+          {related.length > 0 && (
+            <section class="related" aria-labelledby="related-title">
+              <p class="section-eyebrow"><span class="num">Continue</span> <span id="related-title">More essays</span></p>
+              <div class="related-grid">
+                {related.map((item) => (
+                  <PostCard post={item} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          <a href="/blog/" class="text-link back-link"><Icon name="arrowLeft" size={15} /> All writing</a>
+        </footer>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,69 @@
+---
+interface Props {
+  slug: string;
+  class?: string;
+}
+
+const { slug, class: className = '' } = Astro.props;
+const kind = slug.includes('video') ? 'video' : slug.includes('multi-agent') ? 'agents' : slug.includes('coding') ? 'coding' : 'generic';
+---
+
+<svg class:list={['motif', `motif-${kind}`, className]} viewBox="0 0 480 176" role="img" aria-label="Illustration for this essay">
+  {kind === 'video' && (
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="20" y="52" width="98" height="72" rx="10" />
+      <path d="M52 74v28l24-14Z" fill="currentColor" stroke="none" opacity="0.85" />
+      <path d="M118 88h34" />
+      <path d="M152 80l10 8-10 8" />
+      <rect x="170" y="36" width="126" height="104" rx="10" />
+      <rect x="184" y="52" width="98" height="16" rx="4" />
+      <rect x="184" y="76" width="74" height="16" rx="4" />
+      <rect x="184" y="100" width="52" height="16" rx="4" />
+      <path d="M296 88h30" />
+      <path d="M326 80l10 8-10 8" />
+      <rect x="344" y="46" width="116" height="84" rx="10" />
+      <path d="M366 88h74M366 88l18-12M366 88l18 12" opacity="0.55" />
+      <circle cx="420" cy="88" r="10" />
+      <circle cx="420" cy="88" r="3.5" fill="currentColor" />
+    </g>
+  )}
+  {kind === 'agents' && (
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="24" y="56" width="140" height="64" rx="25" />
+      <circle cx="54" cy="88" r="4" fill="currentColor" />
+      <path d="M72 80h64M72 96h44" opacity="0.65" />
+      <path d="M164 88c34 0 30-46 62-46M164 88h62M164 88c34 0 30 46 62 46" opacity="0.7" />
+      <rect x="236" y="20" width="136" height="44" rx="10" />
+      <rect x="236" y="66" width="136" height="44" rx="10" />
+      <rect x="236" y="112" width="136" height="44" rx="10" />
+      <path d="M256 36h60M256 48h28M256 82h60M256 94h28M256 128h60M256 140h28" opacity="0.6" />
+      <path d="M390 42h44M390 88h44M390 134h44" opacity="0.5" stroke-dasharray="4 5" />
+      <circle cx="452" cy="42" r="8" />
+      <circle cx="452" cy="88" r="8" />
+      <circle cx="452" cy="134" r="8" />
+      <path d="m448 42 3 3 5-6M448 88l3 3 5-6M448 134l3 3 5-6" />
+    </g>
+  )}
+  {kind === 'coding' && (
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="22" y="24" width="288" height="128" rx="12" />
+      <path d="M22 48h288" />
+      <circle cx="42" cy="36" r="3.5" fill="currentColor" />
+      <circle cx="54" cy="36" r="3.5" fill="currentColor" opacity="0.55" />
+      <circle cx="66" cy="36" r="3.5" fill="currentColor" opacity="0.3" />
+      <path d="M48 76l14 12-14 12M72 102h72" />
+      <path d="M170 64h112M170 82h84M170 100h98M170 118h56" opacity="0.55" />
+      <rect x="334" y="34" width="124" height="108" rx="12" />
+      <path d="M352 56h88M352 72h62M352 88h74M352 104h46M352 120h68" opacity="0.7" />
+      <path d="M342 34v108" opacity="0.4" stroke-dasharray="3 5" />
+    </g>
+  )}
+  {kind === 'generic' && (
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M28 128c36-72 80-72 112-24s74 46 112-16 86-64 140-24 58 36 60 40" />
+      <circle cx="140" cy="104" r="6" fill="currentColor" />
+      <circle cx="252" cy="88" r="6" fill="currentColor" />
+      <circle cx="392" cy="64" r="6" fill="currentColor" />
+    </g>
+  )}
+</svg>

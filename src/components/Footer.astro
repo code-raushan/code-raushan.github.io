@@ -1,0 +1,76 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="/" class="brand" aria-label={`${site.name}, home`}>
+          <img class="brand-mark" src="/avatar.jpg" alt="" width="34" height="34" />
+          <span class="brand-text">{site.name}</span>
+        </a>
+        <p class="footer-tagline">
+          Founding engineer building AI systems, backend and infrastructure. I own products from an empty repository to
+          production and scale.
+        </p>
+        <div class="footer-socials">
+          <a href={site.socials.github} aria-label="GitHub, personal profile" rel="me noopener" target="_blank">
+            <Icon name="github" size={18} />
+          </a>
+          <a href={site.socials.githubWork} aria-label="GitHub, work profile" rel="me noopener" target="_blank">
+            <Icon name="github" size={18} />
+          </a>
+          <a href={site.socials.linkedin} aria-label="LinkedIn" rel="me noopener" target="_blank">
+            <Icon name="linkedin" size={18} />
+          </a>
+          <a href={site.socials.x} aria-label="X, formerly Twitter" rel="me noopener" target="_blank">
+            <Icon name="x" size={16} />
+          </a>
+          <a href={`mailto:${site.email}`} aria-label="Email Raushan Kumar">
+            <Icon name="mail" size={18} />
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <p class="footer-title">Explore</p>
+        <ul>
+          <li><a href="/work/">Work</a></li>
+          <li><a href="/blog/">Writing</a></li>
+          <li><a href="/#experience">Experience</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <p class="footer-title">Profiles</p>
+        <ul>
+          <li><a href={site.socials.github} target="_blank" rel="me noopener">GitHub, code-raushan</a></li>
+          <li><a href={site.socials.githubWork} target="_blank" rel="me noopener">GitHub, raushansde</a></li>
+          <li><a href={site.socials.githubOrg} target="_blank" rel="noopener">Open source org</a></li>
+          <li><a href={site.socials.linkedin} target="_blank" rel="me noopener">LinkedIn</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <p class="footer-title">More</p>
+        <ul>
+          <li><a href={site.resume} download>Resume (PDF)</a></li>
+          <li><a href="/rss.xml">RSS feed</a></li>
+          <li><a href="/sitemap-index.xml">Sitemap</a></li>
+          <li><a href="/llms.txt">llms.txt</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© {year} {site.name}. All rights reserved.</p>
+      <p class="footer-built">Built with Astro. Typeset in Newsreader, Inter and JetBrains Mono.</p>
+      <a href="#top" class="footer-top">Back to top <Icon name="arrowUp" size={13} /></a>
+    </div>
+  </div>
+</footer>

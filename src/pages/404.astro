@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title="Page not found" description="The page you were looking for does not exist." noindex>
+  <section class="not-found">
+    <div class="container">
+      <p class="section-eyebrow"><span class="num">404</span> Not found</p>
+      <h1>This page took a wrong turn.</h1>
+      <p class="page-lede">
+        The link may be old or mistyped. Start from the work, read the writing, or head back home.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/">Back home <Icon name="arrowRight" size={16} /></a>
+        <a class="btn btn-ghost" href="/work/">Selected work</a>
+        <a class="btn btn-ghost" href="/blog/">Writing</a>
+      </div>
+      <p class="not-found-contact">
+        Or email me at <a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
