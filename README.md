@@ -172,13 +172,18 @@ The site ships with:
 
 ### One-time steps outside the repository
 
-1. **Google Search Console:** verify `https://code-raushan.github.io/` (an HTML
-   tag can be added to `BaseLayout.astro`, or use the domain property if you
-   own a custom domain) and submit
-   `https://code-raushan.github.io/sitemap-index.xml`. Request indexing for the
-   home page, Work and the three essays.
-2. **Bing Webmaster Tools:** import from Search Console or add the site
-   directly; Bing also powers some AI search surfaces.
+1. **Google Search Console:** add a URL prefix property for
+   `https://code-raushan.github.io/` (not a Domain property, which would need
+   DNS access to `github.io`). Choose HTML tag verification and copy only the
+   `content` value. In the repository, go to **Settings, Secrets and variables,
+   Actions, Variables** and add it as `GOOGLE_SITE_VERIFICATION`. Add
+   `BING_SITE_VERIFICATION` the same way from Bing Webmaster Tools. Push any
+   commit or re-run the Deploy workflow; the verification meta tags will be
+   emitted on every page. Then submit
+   `https://code-raushan.github.io/sitemap-index.xml` and use URL Inspection to
+   request indexing for the home page, Work, Writing and each essay.
+2. **Bing Webmaster Tools:** add the site directly or import from Search
+   Console. Bing also powers some AI search surfaces.
 3. **Profile links:** the repository already links the portfolio to both
    GitHub profiles and sets `rel="me"`. Keep the public website field on both
    GitHub accounts and the LinkedIn contact info pointing at the same domain
