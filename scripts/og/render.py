@@ -221,7 +221,7 @@ CARDS = {
     ),
     "coding-agent": dict(
         kicker="Essay · AI Systems",
-        eyebrow="6 December 2026 · 18 min read",
+        eyebrow="6 December 2026 · 19 min read",
         title="What it takes to make a coding agent <em>finish the job</em>",
         titleSize="64px",
         bodywidth="720px",
