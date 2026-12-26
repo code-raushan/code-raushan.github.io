@@ -11,7 +11,7 @@ Everyone can write the loop. Call a model, run a tool, append the result, call t
 
 The hard part is a harness someone can trust for sixty steps on their own repository. It has to ask before it changes things. It has to undo a turn when the user changes their mind, including the files a shell command touched. It has to stop when it is looping. It has to keep working when the conversation fills up, and it has to do all of that on a model served on your own GPUs, with a student on a laptop at the other end.
 
-The motivation was simple. Most capable coding agents cost a monthly subscription, and for a student building a small or medium project between lectures, that is often the first wall they hit: not the idea, not the skill, just the bill. I wanted every student to have a capable coding agent inside their learning account at no extra cost, so they could build real projects end to end without paying for tools. That single requirement shaped much of the design. It had to run on the hardware already used to serve models, make careful use of a limited context window, and still be safe enough to point at a real project.
+The motivation was simple. Most capable coding agents are built for professional teams and assume a seasoned developer working in a large codebase. A student building a small or medium project between lectures deserves the same kind of capable tool inside the environment where they already learn. I wanted every student to have a coding agent in their learning account that could take an idea from an empty folder to a working project. That requirement shaped much of the design. It had to run on the hardware already used to serve models, make careful use of a limited window, and still be safe enough to point at a real project.
 
 I built that agent and its harness from the first commit. It installs with one command on Windows, macOS and Linux, plans, writes, runs tests and fixes its own failures on a real project. This essay is a tour of the decisions that made it usable, with the production lessons that changed my mind along the way.
 
@@ -385,7 +385,7 @@ That design is also honest about its limits. A single GPU box refusing a few per
 
 The CLI itself still lets people bring their own model key for any OpenAI-compatible provider. The harness around the model is the same either way.
 
-That is what makes the access promise real: a student can open a terminal, start a small or medium project, and get a capable agent to help finish it without a card on file or a separate subscription.
+That is what makes the promise real: a student can open a terminal, start a small or medium project, and get a capable agent to help finish it, right inside the place where they already learn.
 
 ## What I would tell the next person building one
 

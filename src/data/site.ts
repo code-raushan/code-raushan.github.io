@@ -170,7 +170,7 @@ export const work: WorkItem[] = [
       { value: 'PyPI', label: 'one-command install on three platforms' },
       { value: '3', label: 'parallel sub-agents for independent work' },
       { value: 'Undo', label: 'rewind restores files and shell edits' },
-      { value: 'Included', label: 'free for students inside their learning account' },
+      { value: 'Local', label: 'code and keys stay on your machine' },
     ],
     stack: ['Python', 'vLLM', 'PyTorch', 'Playwright', 'PostgreSQL', 'Redis', 'RTX 3090'],
     featured: true,
