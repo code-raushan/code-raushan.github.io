@@ -15,7 +15,7 @@ export const site = {
   email: 'raushankumar279878@gmail.com',
   resume: '/Raushan_Kumar_Resume.pdf',
   current: {
-    title: 'Founding Engineer (SDE-2)',
+    title: 'Founding Engineer',
     company: 'Euron & Euron Systems',
     start: 'Mar 2024',
     end: 'Present',
@@ -168,9 +168,9 @@ export const work: WorkItem[] = [
       'A terminal coding agent that plans, writes, runs, tests and fixes code on the user\'s machine. I built the Python CLI and harness, the model gateway and the self-hosted serving stack behind it, and I own every release.',
     metrics: [
       { value: 'PyPI', label: 'one-command install on three platforms' },
-      { value: '131k', label: 'token context window' },
-      { value: '80k', label: 'bench-tuned compaction ceiling' },
-      { value: '0.00%', label: 'invalid tool calls in prod telemetry' },
+      { value: '3', label: 'parallel sub-agents for independent work' },
+      { value: 'Undo', label: 'rewind restores files and shell edits' },
+      { value: 'Included', label: 'free for students inside their learning account' },
     ],
     stack: ['Python', 'vLLM', 'PyTorch', 'Playwright', 'PostgreSQL', 'Redis', 'RTX 3090'],
     featured: true,
@@ -187,7 +187,7 @@ export const work: WorkItem[] = [
         body: [
           'The harness: plan mode, three permission modes, parallel sub-agents (read-only researchers or builders that each own their files), rewind that restores files changed by edits and by shell commands, live steering while a task runs, skills, custom commands, lifecycle hooks, resumable sessions, headless mode for CI and bring-your-own-model for any OpenAI-compatible provider.',
           'Project memory and reuse-first building. On first run the agent maps the codebase and keeps a journal and learned rules that seed every new session. Build requests search permissively licensed GitHub projects first, reuse what fits with licence notices, and report the tokens saved.',
-          'Context engineering tuned on production telemetry. I measured where time to first token and long-task failure actually came from, then moved from rewriting history mid-session to an append-only policy with one compaction at a measured ceiling. The writing post goes through the numbers.',
+          'Long-task reliability tuned on production telemetry. I measured where slow responses and unfinished tasks actually came from, then redesigned how the agent manages its working memory, moving to an append-only policy with one compaction at a measured ceiling. The writing post goes through the lessons.',
         ],
       },
       {
@@ -369,7 +369,7 @@ export const featuredWork = work.filter((item) => item.featured);
 
 export const experience = [
   {
-    role: 'Founding Engineer (SDE-2)',
+    role: 'Founding Engineer',
     company: 'Euron & Euron Systems',
     href: 'https://euron.one',
     href2: 'https://euronsystems.com',
